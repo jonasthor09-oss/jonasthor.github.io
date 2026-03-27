@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caribbean Immigrants in Britain | The Windrush Generation</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Merriweather:wght@300;400;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Merriweather', 'serif'],
+                    },
+                    colors: {
+                        brand: {
+                            light: '#fdfbf7', // Warm neutral background
+                            dark: '#1e293b',  // Slate text
+                            accent: '#0369a1', // Ocean blue accent
+                            accentLight: '#e0f2fe'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #fdfbf7;
+            color: #1e293b;
+        }
+        .nav-link.active {
+            border-bottom: 2px solid #0369a1;
+            font-weight: 600;
+            color: #0369a1;
+        }
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Chart Container Strict Styling */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 40vh;
+            max-height: 380px;
+        }
+        @media (max-width: 640px) {
+            .chart-container {
+                height: 300px;
+            }
+        }
+        .hero-bg {
+            /* Using a relevant historical placeholder image. You can replace this URL with your screenshot URL if hosted, or keep this atmospheric ocean view */
+            background-image: linear-gradient(rgba(30, 41, 59, 0.7), rgba(30, 41, 59, 0.7)), url('https://images.unsplash.com/photo-1582213782179-e0d53f98f2ca?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+        }
+    </style>
+
+    <!-- Chosen Palette: Warm Neutrals with Ocean Blue Accents (brand-light: #fdfbf7, brand-dark: #1e293b, brand-accent: #0369a1) -->
+    <!-- Application Structure Plan: A single-page application utilizing a tabbed navigation system. This structure was chosen because it allows the user to seamlessly flow from the emotional/introductory 'Home' page, directly into the factual 'Study' data, check the 'Resources', and finally test their knowledge in the 'Quiz' without ever facing page-load friction. It mimics a modern dashboard while serving educational content. -->
+    <!-- Visualization & Content Choices: 
+         - Goal: Inform & Change (Show the scale of immigration over time). 
+         - Viz: Line/Area Chart using Chart.js. 
+         - Interaction: Tooltips on hover to see exact numbers. 
+         - Justification: Best way to show growth trends over decades simply. 
+         - Library: Chart.js (NO SVG/Mermaid used).
+         - Interactive Quiz: Built with vanilla JS to provide immediate feedback rather than relying on an external Google Form, keeping the user immersed in the experience. 
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="antialiased min-h-screen flex flex-col font-sans selection:bg-brand-accentLight selection:text-brand-accent">
+
+    <!-- Navigation -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex-shrink-0 flex items-center gap-2 cursor-pointer" onclick="switchTab('home')">
+                    <span class="text-2xl">🚢</span>
+                    <span class="font-bold text-xl tracking-tight text-brand-accent">Windrush Project</span>
+                </div>
+                <nav class="flex space-x-4 sm:space-x-8 overflow-x-auto">
+                    <button onclick="switchTab('home')" class="nav-link active pb-1 text-sm sm:text-base font-medium text-gray-500 hover:text-brand-accent transition-colors" data-target="home">Home</button>
+                    <button onclick="switchTab('study')" class="nav-link pb-1 text-sm sm:text-base font-medium text-gray-500 hover:text-brand-accent transition-colors" data-target="study">The Study</button>
+                    <button onclick="switchTab('resources')" class="nav-link pb-1 text-sm sm:text-base font-medium text-gray-500 hover:text-brand-accent transition-colors" data-target="resources">Resources</button>
+                    <button onclick="switchTab('quiz')" class="nav-link pb-1 text-sm sm:text-base font-medium text-gray-500 hover:text-brand-accent transition-colors" data-target="quiz">Knowledge Quiz</button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow">
+        
+        <!-- SECTION 1: HOME -->
+        <section id="home" class="tab-content active">
+            <!-- Hero -->
+            <div class="hero-bg text-white py-32 px-4 sm:px-6 lg:px-8 text-center">
+                <h1 class="text-4xl sm:text-5xl md:text-6xl font-serif font-bold mb-4 drop-shadow-md">Caribbean Immigrants in Britain</h1>
+                <p class="text-xl sm:text-2xl font-light max-w-2xl mx-auto drop-shadow-sm">The legacy, struggles, and triumphs of the Windrush Generation.</p>
+            </div>
+
+            <!-- Content Area -->
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                    <div>
+                        <h2 class="text-3xl font-bold text-brand-dark mb-4 border-b-2 border-brand-accent pb-2 inline-block">About This Project</h2>
+                        <p class="text-gray-700 leading-relaxed mb-6 text-lg">
+                            This website explores the profound impact of Caribbean immigrants on modern Britain, focusing on those who arrived between 1948 and 1971. It was designed to provide an interactive, easy-to-understand overview of the history, the data, and the legacy of these pioneers.
+                        </p>
+                        
+                        <div class="bg-brand-accentLight p-6 rounded-xl border border-blue-200">
+                            <h3 class="text-xl font-bold text-brand-accent mb-2">About Me</h3>
+                            <!-- USER: Fill in your info here -->
+                            <p class="text-gray-800">
+                                <strong>Name:</strong> [Your Name Here]<br>
+                                <strong>Class/Subject:</strong> [Your Class Here]<br>
+                                <strong>Why I chose this topic:</strong> I wanted to build a modern, interactive way to look at how the Windrush generation shaped the culture and infrastructure of the UK, and to understand the recent events surrounding their citizenship.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="relative">
+                        <!-- Placeholder for the user's uploaded photo -->
+                        <div class="aspect-[4/3] bg-gray-200 rounded-xl overflow-hidden shadow-lg border-4 border-white flex items-center justify-center text-6xl">
+                            📸
+                        </div>
+                        <p class="text-sm text-gray-500 mt-2 text-center italic">Insert your project photo here.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: THE STUDY -->
+        <section id="study" class="tab-content">
+            <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                
+                <p class="text-sm text-gray-500 font-bold tracking-wider uppercase mb-2">Research Findings</p>
+                <h2 class="text-4xl font-serif font-bold text-brand-dark mb-8">Building the "Mother Country": The Windrush Story</h2>
+                
+                <p class="italic text-gray-600 mb-8 border-l-4 border-brand-accent pl-4">
+                    <strong>Section Context:</strong> This section presents the core findings of the research. It synthesizes historical data and facts into a simple, readable narrative, supported by an interactive chart showing immigration trends.
+                </p>
+
+                <div class="prose prose-lg text-gray-800 leading-relaxed font-serif space-y-6">
+                    <p>
+                        Imagine being asked to pack up your entire life, cross an ocean, and help rebuild the "Mother Country" after a devastating war. That was the reality for thousands of Caribbean citizens in the late 1940s. After World War II, Britain was exhausted. The cities were bombed out, and there was a massive shortage of workers to run public transport, build homes, and staff the newly created National Health Service (NHS). 
+                    </p>
+                    <p>
+                        The British government actively encouraged citizens from its colonies to come and work. On June 22, 1948, the <em>HMT Empire Windrush</em> docked at Tilbury, Essex. On board were over 800 passengers from the Caribbean—mostly from Jamaica, Trinidad and Tobago, and other islands. They arrived legally, as British subjects, holding British passports, ready to work and build a new life. This group became known as the "Windrush Generation," a term that now covers those who arrived up until 1971.
+                    </p>
+                    <p>
+                        But the reality didn't match the invitation. While they were essential to the UK's recovery—literally driving the buses and nursing the sick—they were met with intense prejudice. Many faced a harsh "color bar" that kept them out of certain jobs, pubs, and housing. Signs reading "No Blacks, No Dogs, No Irish" were a tragic reality in the windows of boarding houses. Despite this brutal hostility, they stayed, worked hard, and began to deeply influence British culture, bringing vibrant new music, food, and community resilience that forever changed the face of the UK.
+                    </p>
+                    
+                    <!-- Interactive Chart Container -->
+                    <div class="my-10 p-6 bg-white rounded-xl shadow-sm border border-gray-100">
+                        <h3 class="text-xl font-bold font-sans text-center mb-2">Estimated Caribbean-born Population in the UK</h3>
+                        <p class="text-sm text-center text-gray-500 font-sans mb-4">Interact with the points to see the numbers grow as the Windrush generation settled.</p>
+                        <div class="chart-container">
+                            <canvas id="populationChart"></canvas>
+                        </div>
+                    </div>
+
+                    <p>
+                        Fast forward to 2018, and a dark chapter unfolded: The Windrush Scandal. Because the UK government hadn't kept proper records of those who arrived on their parents' passports decades ago, a new "hostile environment" immigration policy wrongly classified thousands of legal, lifelong British residents as illegal immigrants. Elderly people who had lived in the UK for 50 years suddenly lost their jobs, were denied healthcare, and some were even deported to countries they hadn't seen since childhood. 
+                    </p>
+                    <p>
+                        <strong>Conclusion:</strong> My research shows a story of profound resilience. The Caribbean immigrants were the backbone of post-war Britain. The recent scandal was a massive betrayal, but it also forced the UK to finally acknowledge and celebrate the incredible, undeniable impact the Windrush generation has had on making Britain the diverse, modern country it is today. 
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: RESOURCES & DEPLOYMENT -->
+        <section id="resources" class="tab-content">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                <h2 class="text-3xl font-bold text-brand-dark mb-4 border-b-2 border-brand-accent pb-2 inline-block">Project Resources</h2>
+                
+                <p class="italic text-gray-600 mb-8">
+                    <strong>Section Context:</strong> Here are the legitimate sources used to compile the research for the Study page, fulfilling the requirement for academic integrity. Additionally, instructions for putting this website live are included below.
+                </p>
+
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden mb-12">
+                    <ul class="divide-y divide-gray-200">
+                        <li class="p-6 hover:bg-gray-50 transition-colors">
+                            <div class="flex items-start gap-4">
+                                <div class="text-2xl mt-1">🏛️</div>
+                                <div>
+                                    <h3 class="text-lg font-bold text-gray-900">The National Archives</h3>
+                                    <p class="text-gray-600 mt-1">Used for primary source documents regarding the arrival of the Empire Windrush and passenger lists.</p>
+                                    <a href="https://www.nationalarchives.gov.uk/education/resources/bound-for-britain/" target="_blank" class="text-brand-accent hover:underline text-sm mt-2 inline-block">View Source &rarr;</a>
+                                </div>
+                            </div>
+                        </li>
+                        <li class="p-6 hover:bg-gray-50 transition-colors">
+                            <div class="flex items-start gap-4">
+                                <div class="text-2xl mt-1">📺</div>
+                                <div>
+                                    <h3 class="text-lg font-bold text-gray-900">BBC History - Windrush</h3>
+                                    <p class="text-gray-600 mt-1">Provided historical context on the rebuilding of post-war Britain and the experiences of the immigrants.</p>
+                                    <a href="https://www.bbc.co.uk/history/british/modern/windrush_01.shtml" target="_blank" class="text-brand-accent hover:underline text-sm mt-2 inline-block">View Source &rarr;</a>
+                                </div>
+                            </div>
+                        </li>
+                        <li class="p-6 hover:bg-gray-50 transition-colors">
+                            <div class="flex items-start gap-4">
+                                <div class="text-2xl mt-1">✊🏿</div>
+                                <div>
+                                    <h3 class="text-lg font-bold text-gray-900">Black Cultural Archives</h3>
+                                    <p class="text-gray-600 mt-1">Used for insights into the cultural impact, the "color bar" discrimination, and the 2018 Windrush Scandal.</p>
+                                    <a href="https://blackculturalarchives.org/" target="_blank" class="text-brand-accent hover:underline text-sm mt-2 inline-block">View Source &rarr;</a>
+                                </div>
+                            </div>
+                        </li>
+                        <li class="p-6 hover:bg-gray-50 transition-colors">
+                            <div class="flex items-start gap-4">
+                                <div class="text-2xl mt-1">📖</div>
+                                <div>
+                                    <h3 class="text-lg font-bold text-gray-900">Wikipedia: Windrush Generation</h3>
+                                    <p class="text-gray-600 mt-1">Used for initial overview, timeline dates (1948-1971), and general statistical data context.</p>
+                                    <a href="https://en.wikipedia.org/wiki/Windrush_generation" target="_blank" class="text-brand-accent hover:underline text-sm mt-2 inline-block">View Source &rarr;</a>
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- HOW TO USE THIS CODE -->
+                <div class="bg-gray-800 text-white rounded-xl p-8 shadow-lg">
+                    <h2 class="text-2xl font-bold mb-4 flex items-center gap-2"><span>💻</span> How to Host This Website for Free</h2>
+                    <p class="text-gray-300 mb-6">You asked how to turn this code into a live website instead of Google Sites. Here is your step-by-step guide!</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <!-- Step 1 -->
+                        <div class="bg-gray-700 p-6 rounded-lg">
+                            <h3 class="font-bold text-xl text-brand-accentLight mb-3">Part 1: Save in TextEdit (Mac)</h3>
+                            <ol class="list-decimal list-inside space-y-2 text-sm text-gray-200">
+                                <li>Copy all the code for this app.</li>
+                                <li>Open the <strong>TextEdit</strong> app on your Mac.</li>
+                                <li>Go to the top menu: <strong>Format &rarr; Make Plain Text</strong> (or press Shift-Cmd-T). <em>This is crucial!</em></li>
+                                <li>Paste the code into the document.</li>
+                                <li>Go to <strong>File &rarr; Save</strong>.</li>
+                                <li>Name the file exactly <code class="bg-gray-800 px-1 py-0.5 rounded text-green-400">index.html</code>.</li>
+                                <li><strong>Important:</strong> Uncheck the box that says "If no extension is provided, use .txt".</li>
+                                <li>Click Save. You now have a working webpage file!</li>
+                            </ol>
+                        </div>
+
+                        <!-- Step 2 -->
+                        <div class="bg-gray-700 p-6 rounded-lg">
+                            <h3 class="font-bold text-xl text-brand-accentLight mb-3">Part 2: Host on GitHub Pages</h3>
+                            <ol class="list-decimal list-inside space-y-2 text-sm text-gray-200">
+                                <li>Go to <a href="https://github.com" target="_blank" class="text-blue-300 underline">GitHub.com</a> and create a free account.</li>
+                                <li>Click the <strong>"+"</strong> icon at the top right and select <strong>New repository</strong>.</li>
+                                <li>Name the repository exactly like this: <code class="bg-gray-800 px-1 py-0.5 rounded text-green-400">yourusername.github.io</code> (replace "yourusername" with your actual username).</li>
+                                <li>Scroll down and click <strong>Create repository</strong>.</li>
+                                <li>On the next page, click <strong>uploading an existing file</strong>.</li>
+                                <li>Drag and drop your <code class="text-green-400">index.html</code> file here.</li>
+                                <li>Click the green <strong>Commit changes</strong> button.</li>
+                                <li>Wait about 2 minutes, then type <code class="text-green-400">yourusername.github.io</code> into your browser address bar. Your website is live to the world!</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SECTION 4: QUIZ -->
+        <section id="quiz" class="tab-content">
+            <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                <h2 class="text-3xl font-bold text-brand-dark mb-4 border-b-2 border-brand-accent pb-2 inline-block">Windrush Knowledge Check</h2>
+                
+                <p class="italic text-gray-600 mb-8">
+                    <strong>Section Context:</strong> Instead of linking out to a Google Form, I built the quiz directly into the website for a better user experience! It contains the requested 4 MCQs, 4 T/F, and 1 Short Essay.
+                </p>
+
+                <div id="quiz-container" class="bg-white p-6 md:p-8 rounded-xl shadow-md border border-gray-100">
+                    <form id="windrush-quiz" onsubmit="submitQuiz(event)">
+                        
+                        <!-- Multiple Choice -->
+                        <h3 class="text-xl font-bold text-brand-dark mb-4 border-b pb-2">Part 1: Multiple Choice (1pt each)</h3>
+                        
+                        <div class="mb-6">
+                            <p class="font-semibold mb-2">1. What year did the HMT Empire Windrush arrive in Britain?</p>
+                            <label class="block mb-1 cursor-pointer"><input type="radio" name="q1" value="a" class="mr-2" required> 1939</label>
+                            <label class="block mb-1 cursor-pointer"><input type="radio" name="q1" value="b" class="mr-2"> 1948</label>
+                            <label class="block mb-1 cursor-pointer"><input type="radio" name="q1" value="c" class="mr-2"> 1955</label>
+                            <label class="block mb-1 cursor-pointer"><input type="radio" name="q1" value="d" class="mr-2"> 1971</label>
+                        </div>
+
+                        <div class="mb-6">
+                            <p class="font-semibold mb-2">2. Why were Caribbean citizens initially invited to the UK?</p>
+                            <label class="block mb-1 cursor-pointer"><input type="radio" name="q2" value="a" class="mr-2" required> For a holiday festival</label>
+                            <label class="block mb-1 cursor-pointer"><input type="radio" name="q2" value="b" class="mr-2"> To flee natural disasters</label>
+                            <label class="block mb-1 cursor-pointer"><input type="radio" name="q2" value="c" class="mr-2"> To help rebuild the country after WWII</label>
+                            <label class="block mb-1 cursor-pointer"><input type="radio" name="q2" value="d" class="mr-2"> To start new universities</label>
+                        </div>
+
+                        <div class="mb-6">
+                            <p class="font-semibold mb-2">3. What major UK institution did many Windrush arrivals help build and staff?</p>
+                            <label class="block mb-1 cursor-pointer"><input type="radio" name="q3" value="a" class="mr-2" required> The BBC</label>
+                            <label class="block mb-1 cursor-pointer"><input type="radio" name="q3" value="b" class="mr-2"> The National Health Service (NHS)</label>
+                            <label class="block mb-1 cursor-pointer"><input type="radio" name="q3" value="c" class="mr-2"> The Royal Navy</label>
+                            <label class="block mb-1 cursor-pointer"><input type="radio" name="q3" value="d" class="mr-2"> The Bank of England</label>
+                        </div>
+
+                        <div class="mb-6">
+                            <p class="font-semibold mb-2">4. Which country did the majority of the Empire Windrush passengers come from?</p>
+                            <label class="block mb-1 cursor-pointer"><input type="radio" name="q4" value="a" class="mr-2" required> Jamaica</label>
+                            <label class="block mb-1 cursor-pointer"><input type="radio" name="q4" value="b" class="mr-2"> Barbados</label>
+                            <label class="block mb-1 cursor-pointer"><input type="radio" name="q4" value="c" class="mr-2"> Trinidad</label>
+                            <label class="block mb-1 cursor-pointer"><input type="radio" name="q4" value="d" class="mr-2"> The Bahamas</label>
+                        </div>
+
+                        <!-- True / False -->
+                        <h3 class="text-xl font-bold text-brand-dark mt-8 mb-4 border-b pb-2">Part 2: True or False (1pt each)</h3>
+
+                        <div class="mb-6">
+                            <p class="font-semibold mb-2">5. The Windrush immigrants were legally British subjects when they arrived.</p>
+                            <label class="inline-block mr-4 cursor-pointer"><input type="radio" name="q5" value="true" class="mr-1" required> True</label>
+                            <label class="inline-block cursor-pointer"><input type="radio" name="q5" value="false" class="mr-1"> False</label>
+                        </div>
+
+                        <div class="mb-6">
+                            <p class="font-semibold mb-2">6. The immigrants faced no racism or discrimination upon arriving in Britain.</p>
+                            <label class="inline-block mr-4 cursor-pointer"><input type="radio" name="q6" value="true" class="mr-1" required> True</label>
+                            <label class="inline-block cursor-pointer"><input type="radio" name="q6" value="false" class="mr-1"> False</label>
+                        </div>
+
+                        <div class="mb-6">
+                            <p class="font-semibold mb-2">7. The term "Windrush Generation" only applies to the people on the first ship in 1948.</p>
+                            <label class="inline-block mr-4 cursor-pointer"><input type="radio" name="q7" value="true" class="mr-1" required> True</label>
+                            <label class="inline-block cursor-pointer"><input type="radio" name="q7" value="false" class="mr-1"> False</label>
+                        </div>
+
+                        <div class="mb-6">
+                            <p class="font-semibold mb-2">8. The 2018 Windrush Scandal involved elderly legal residents being wrongly classified as illegal immigrants.</p>
+                            <label class="inline-block mr-4 cursor-pointer"><input type="radio" name="q8" value="true" class="mr-1" required> True</label>
+                            <label class="inline-block cursor-pointer"><input type="radio" name="q8" value="false" class="mr-1"> False</label>
+                        </div>
+
+                        <!-- Short Essay -->
+                        <h3 class="text-xl font-bold text-brand-dark mt-8 mb-4 border-b pb-2">Part 3: Short Essay (2pts)</h3>
+                        
+                        <div class="mb-6">
+                            <p class="font-semibold mb-2">9. In your own words, summarize the impact the Windrush generation had on modern British society.</p>
+                            <textarea name="q9" rows="4" class="w-full border border-gray-300 rounded-md p-3 focus:ring-brand-accent focus:border-brand-accent" placeholder="Type your answer here..." required></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full bg-brand-accent text-white font-bold py-3 px-4 rounded-md hover:bg-blue-800 transition-colors">
+                            Submit Quiz
+                        </button>
+                    </form>
+
+                    <!-- Results area (hidden initially) -->
+                    <div id="quiz-results" class="hidden mt-8 p-6 bg-brand-light border-2 border-brand-accent rounded-xl text-center">
+                        <h3 class="text-2xl font-bold mb-2">Quiz Complete!</h3>
+                        <div class="text-5xl font-bold text-brand-accent mb-4"><span id="score-display">0</span> / 10</div>
+                        <p id="feedback-message" class="text-gray-700"></p>
+                        <button onclick="resetQuiz()" class="mt-6 text-brand-accent underline hover:text-blue-800">Retake Quiz</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-gray-400 py-6 text-center text-sm">
+        <p>Created for a school project. Data and history simplified for educational purposes.</p>
+    </footer>
+
+    <!-- Interactive JavaScript -->
+    <script>
+        // 1. Navigation Logic
+        function switchTab(tabId) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            // Remove active class from nav links
+            document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active', 'text-brand-accent'));
+            
+            // Show selected tab
+            document.getElementById(tabId).classList.add('active');
+            // Highlight selected nav link
+            const activeBtn = document.querySelector(`.nav-link[data-target="${tabId}"]`);
+            if(activeBtn) {
+                activeBtn.classList.add('active', 'text-brand-accent');
+            }
+            window.scrollTo(0,0);
+            
+            // Re-render chart if study tab is opened to ensure it fits container perfectly
+            if(tabId === 'study' && window.myLineChart) {
+                window.myLineChart.resize();
+            }
+        }
+
+        // 2. Chart.js Implementation
+        document.addEventListener("DOMContentLoaded", function() {
+            const ctx = document.getElementById('populationChart').getContext('2d');
+            
+            // Approximate historical data points for educational context
+            const years = ['1951', '1961', '1971', '1981', '1991'];
+            const population = [17000, 172000, 304000, 295000, 265000]; 
+
+            window.myLineChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: years,
+                    datasets: [{
+                        label: 'Caribbean-born population in UK',
+                        data: population,
+                        borderColor: '#0369a1',
+                        backgroundColor: 'rgba(3, 105, 161, 0.2)',
+                        borderWidth: 3,
+                        pointBackgroundColor: '#1e293b',
+                        pointRadius: 5,
+                        pointHoverRadius: 8,
+                        fill: true,
+                        tension: 0.4 // Smooth curves
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false, // Critical for adhering to container heights
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.parsed.y.toLocaleString() + ' people';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#f1f5f9' },
+                            title: { display: true, text: 'Population' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            title: { display: true, text: 'Census Year' }
+                        }
+                    }
+                }
+            });
+        });
+
+        // 3. Quiz Logic
+        const correctAnswers = {
+            q1: 'b', // 1948
+            q2: 'c', // Rebuild
+            q3: 'b', // NHS
+            q4: 'a', // Jamaica
+            q5: 'true',
+            q6: 'false',
+            q7: 'false',
+            q8: 'true'
+        };
+
+        function submitQuiz(e) {
+            e.preventDefault();
+            let score = 0;
+            const form = document.getElementById('windrush-quiz');
+            const formData = new FormData(form);
+
+            // Grade MCQs and T/F
+            for (let [question, answer] of Object.entries(correctAnswers)) {
+                if (formData.get(question) === answer) {
+                    score += 1;
+                }
+            }
+
+            // Grade Essay (Automatic 2 points if they wrote something reasonable > 10 chars)
+            const essayAnswer = formData.get('q9');
+            if (essayAnswer && essayAnswer.trim().length > 10) {
+                score += 2;
+            }
+
+            // Display Results
+            form.classList.add('hidden');
+            const resultsDiv = document.getElementById('quiz-results');
+            resultsDiv.classList.remove('hidden');
+            
+            document.getElementById('score-display').innerText = score;
+            
+            let feedback = "";
+            if(score === 10) feedback = "Perfect score! You are a Windrush historian! 🌟";
+            else if (score >= 7) feedback = "Great job! You clearly read the study material. 👍";
+            else feedback = "Good effort, but you might want to review the Study tab again! 📖";
+            
+            document.getElementById('feedback-message').innerText = feedback;
+        }
+
+        function resetQuiz() {
+            const form = document.getElementById('windrush-quiz');
+            form.reset();
+            form.classList.remove('hidden');
+            document.getElementById('quiz-results').classList.add('hidden');
+            window.scrollTo({ top: document.getElementById('quiz').offsetTop - 100, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
